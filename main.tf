@@ -29,6 +29,12 @@ resource "aws_ecs_capacity_provider" "ecs_capacity_providers" {
   dynamic "managed_instances_provider" {
     for_each = each.value.managed_instances_provider != null ? [each.value.managed_instances_provider] : []
     content {
+      dynamic "auto_repair_configuration" {
+        for_each = managed_instances_provider.value.auto_repair_configuration != null ? [managed_instances_provider.value.auto_repair_configuration] : []
+        content {
+          actions_status = auto_repair_configuration.value.actions_status
+        }
+      }
       dynamic "infrastructure_optimization" {
         for_each = managed_instances_provider.value.infrastructure_optimization != null ? [managed_instances_provider.value.infrastructure_optimization] : []
         content {

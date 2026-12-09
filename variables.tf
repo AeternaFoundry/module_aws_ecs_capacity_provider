@@ -19,6 +19,8 @@ Optional:
             - target_capacity (optional)
         - managed_termination_protection (optional)
     - managed_instances_provider (block):
+        - auto_repair_configuration (optional, block):
+            - actions_status (optional)
         - infrastructure_optimization (optional, block):
             - scale_in_after (optional)
         - infrastructure_role_arn (required)
@@ -101,6 +103,9 @@ EOT
       managed_termination_protection = optional(string)
     }))
     managed_instances_provider = optional(object({
+      auto_repair_configuration = optional(object({
+        actions_status = optional(string)
+      }))
       infrastructure_optimization = optional(object({
         scale_in_after = optional(number)
       }))
@@ -211,6 +216,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.ecs_capacity_providers : (
+        v.cluster == null || ((length(v.cluster) >= 1 && length(v.cluster) <= 255) && (can(regex("^[0-9A-Za-z_-]+$", v.cluster))))
+      )
+    ])
+    error_message = "all of: must be between 1 and 255 characters; The cluster name must consist of alphanumerics, hyphens, and underscores."
   }
   validation {
     condition = alltrue([
